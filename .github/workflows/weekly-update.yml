@@ -117,6 +117,7 @@ jobs:
         run: |
           mkdir -p _site
           cp dashboard/dist.html _site/index.html
+          cp -r quiz _site/quiz
 
       - name: Pages 아티팩트 업로드
         if: steps.build.outcome == 'success'
