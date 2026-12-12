@@ -53,10 +53,6 @@ header h1{font-size:clamp(28px,8vw,42px);color:var(--gold);text-shadow:0 0 18px 
 #code{font-size:clamp(56px,18vw,96px);color:var(--gold);letter-spacing:6px;text-align:center}
 #themeBox{margin-top:6px}
 #themeName{font-size:20px;font-weight:900;text-align:center;margin:8px 0}
-#photoBox{margin-top:10px}#photoIn{padding:10px}
-#photoList>div{display:flex;gap:10px;align-items:center;margin-top:8px}
-#photoList img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}
-#photoList button{flex:none;min-height:44px;padding:0 12px}
 </style>
 <section id="lobby" class="card hide">
   <p class="muted" style="text-align:center;margin:0">방 코드</p>
@@ -65,11 +61,6 @@ header h1{font-size:clamp(28px,8vw,42px);color:var(--gold);text-shadow:0 0 18px 
   <div id="themeBox" class="hide">
     <label for="theme">테마</label>
     <select id="theme"></select>
-    <div id="photoBox" class="hide">
-      <p class="muted">사진을 고르고 각 사진의 정답을 적어주세요. 게임에서는 사진의 일부를 크게 확대해서 보여주고, 시간이 지날수록 점점 넓게 보여줘요. 방장은 정답을 알고 있으니 출제만 하는 걸 추천해요.</p>
-      <input id="photoIn" type="file" accept="image/*" multiple>
-      <div id="photoList"></div>
-    </div>
     <button id="start" style="width:100%;margin-top:12px">시작</button>
   </div>
   <div id="themeName" class="hide"></div>
@@ -86,7 +77,8 @@ header h1{font-size:clamp(28px,8vw,42px);color:var(--gold);text-shadow:0 0 18px 
 #tiles .gap{background:none;border:0;min-width:.4em;padding:0}
 #emoji{font-size:clamp(44px,14vw,76px);line-height:1.2;text-align:center;letter-spacing:4px}
 #qtext{font-size:clamp(22px,6.5vw,30px);font-weight:900;text-align:center;line-height:1.35;padding:0 6px}
-#photo{width:min(78vw,300px);aspect-ratio:1;border-radius:12px;background:#000 no-repeat;transition:background-size .6s,background-position .6s}
+#photo{width:min(78vw,300px);aspect-ratio:1;border-radius:12px;background:#fff;overflow:hidden;display:grid;place-items:center}
+#zEmo{font-size:min(56vw,220px);line-height:1;transition:transform .6s;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 #answer{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,8vw,40px);text-align:center}
 #who{font-weight:900;font-size:20px;text-align:center}
 form.ans{display:flex;gap:10px;margin-top:14px}form.ans input{flex:1}form.ans button{flex:0 0 auto}
@@ -100,7 +92,7 @@ form.ans{display:flex;gap:10px;margin-top:14px}form.ans input{flex:1}form.ans bu
     <div id="tiles"></div>
     <div id="emoji" class="hide"></div>
     <div id="qtext" class="hide"></div>
-    <div id="photo" class="hide"></div>
+    <div id="photo" class="hide"><span id="zEmo"></span></div>
     <div id="answer" class="hide"></div>
     <div id="who" class="hide"></div>
   </div>
@@ -137,7 +129,7 @@ form.ans{display:flex;gap:10px;margin-top:14px}form.ans input{flex:1}form.ans bu
 {
 /* ---------- 문제 데이터 ---------- */
 const THEMES=[
-{n:'📷 사진 확대 퀴즈 (방장이 직접 올리기)',k:'p',t:25,q:[]},
+{n:'🔍 확대 사진 맞히기',k:'z',t:20,q:[['사과','🍎'],['바나나','🍌'],['수박','🍉'],['딸기','🍓'],['파인애플','🍍'],['포도','🍇'],['체리','🍒'],['복숭아','🍑'],['레몬','🍋'],['키위','🥝'],['브로콜리','🥦'],['당근','🥕'],['옥수수','🌽'],['고추','🌶️'],['피자','🍕'],['햄버거','🍔'],['감자튀김','🍟',['감튀']],['핫도그','🌭'],['도넛','🍩',['도너츠','도넛츠']],['아이스크림','🍦'],['케이크','🎂',['케익','생일케이크']],['기린','🦒'],['코끼리','🐘'],['판다','🐼',['팬더']],['호랑이','🐯'],['사자','🦁'],['펭귄','🐧'],['문어','🐙'],['고슴도치','🦔'],['얼룩말','🦓'],['공룡','🦖',['티라노','티라노사우루스']],['거북이','🐢',['거북']],['부엉이','🦉',['올빼미']],['홍학','🦩',['플라밍고']],['피아노','🎹',['건반']],['기타','🎸'],['자전거','🚲'],['헬리콥터','🚁',['헬기']],['로켓','🚀'],['전구','💡'],['우산','☂️'],['열쇠','🔑'],['알람시계','⏰',['시계','자명종']],['안경','👓'],['넥타이','👔',['셔츠']],['축구공','⚽',['공','축구']],['농구공','🏀',['농구']],['다이아몬드','💎',['보석']],['선인장','🌵'],['해바라기','🌻'],['무지개','🌈'],['눈사람','⛄'],['트로피','🏆'],['카메라','📷'],['돋보기','🔍'],['풍선','🎈'],['선물','🎁',['선물상자']]]},
 {n:'🚩 국기 보고 수도 맞히기',k:'e',t:25,q:[['도쿄','🇯🇵'],['베이징','🇨🇳',['북경']],['워싱턴 D.C.','🇺🇸',['워싱턴','워싱턴디씨']],['런던','🇬🇧'],['파리','🇫🇷'],['베를린','🇩🇪'],['로마','🇮🇹'],['마드리드','🇪🇸'],['모스크바','🇷🇺'],['오타와','🇨🇦'],['캔버라','🇦🇺'],['브라질리아','🇧🇷'],['부에노스아이레스','🇦🇷'],['멕시코시티','🇲🇽'],['카이로','🇪🇬'],['방콕','🇹🇭'],['하노이','🇻🇳'],['마닐라','🇵🇭'],['뉴델리','🇮🇳',['델리']],['앙카라','🇹🇷'],['아테네','🇬🇷'],['브뤼셀','🇧🇪'],['베른','🇨🇭'],['빈','🇦🇹',['비엔나']],['스톡홀름','🇸🇪'],['오슬로','🇳🇴'],['헬싱키','🇫🇮'],['코펜하겐','🇩🇰'],['리스본','🇵🇹'],['바르샤바','🇵🇱'],['더블린','🇮🇪'],['웰링턴','🇳🇿'],['리야드','🇸🇦'],['평양','🇰🇵'],['울란바토르','🇲🇳',['울란바타르']],['싱가포르','🇸🇬'],['쿠알라룸푸르','🇲🇾'],['나이로비','🇰🇪'],['보고타','🇨🇴'],['산티아고','🇨🇱'],['리마','🇵🇪'],['키이우','🇺🇦',['키예프']],['프라하','🇨🇿'],['부다페스트','🇭🇺']]},
 {n:'🤪 넌센스 퀴즈',k:'x',t:25,q:[['킹콩','왕이 넘어지면?'],['천도복숭아','세상에서 가장 뜨거운 과일은?'],['우하하','소가 웃는 소리는?',['우하하하','음매하하']],['바나나킥','바나나가 웃으면?'],['언덕','오리가 얼면?'],['주근깨','깨가 죽으면?'],['후다닥','세상에서 가장 빠른 닭은?'],['다이아몬드','아몬드가 죽으면?'],['카톡','자동차를 톡 치면?'],['당기소','미소의 반대말은?'],['십구만','세상에서 가장 쉬운 숫자는?',['190000','19만']],['경찰앉아','경찰서의 반대말은?'],['불고기','물고기의 반대말은?'],['개인지도','개가 사람을 가르치면?'],['검정색','칼이 정색하면?',['검정']],['풋사과','사과가 웃으면?'],['멕시코','세상에서 제일 큰 코는?'],['딸기시럽','딸기가 직장을 잃으면?',['딸기실업']],['글로벌','반성문을 영어로 하면?'],['냉방중','펭귄이 다니는 중학교는?'],['바이킹','왕이 헤어질 때 하는 말은?'],['인도','차도가 없는 나라는?'],['로딩중','가장 지루한 중학교는?']]},
 {n:'🧩 속담 빈칸 채우기',k:'x',t:20,q:[['외양간','소 잃고 ___ 고친다'],['나무','원숭이도 ___에서 떨어진다'],['새우','고래 싸움에 ___ 등 터진다'],['여든','세 살 버릇 ___까지 간다'],['등잔','___ 밑이 어둡다'],['천 리','발 없는 말이 ___ 간다',['천리','1000리']],['백지장','___도 맞들면 낫다'],['태산','티끌 모아 ___'],['올챙이','개구리 ___ 적 생각 못 한다'],['떡','누워서 ___ 먹기'],['돌다리','___도 두들겨 보고 건너라'],['도끼','믿는 ___에 발등 찍힌다'],['빈','___ 수레가 요란하다'],['우물','___ 안 개구리'],['호랑이','___도 제 말 하면 온다',['범']],['알','꿩 먹고 ___ 먹는다'],['산','사공이 많으면 배가 ___으로 간다'],['굴뚝','아니 땐 ___에 연기 날까'],['장날','가는 날이 ___'],['범','하룻강아지 ___ 무서운 줄 모른다',['호랑이']],['자라','___ 보고 놀란 가슴 솥뚜껑 보고 놀란다'],['꿈틀','지렁이도 밟으면 ___한다']]},
@@ -217,25 +209,20 @@ function setupConn(c){
 }
 function view(){
   const q=H.qs[H.qi],th=THEMES[H.theme],rev=H.phase==='reveal'||H.phase==='end';
-  const live=H.phase==='q'||H.phase==='reveal';
   let disp='';
-  if(q)disp=th.k==='c'?cho(q[0]):th.k==='r'?[...q[0]].reverse().join(''):th.k==='p'?'':q[1];
+  if(q)disp=th.k==='c'?cho(q[0]):th.k==='r'?[...q[0]].reverse().join(''):q[1];
   return{phase:H.phase,code:roomCode,theme:th.n,k:th.k,qi:H.qi,total:H.qs.length||NQ,T:H.T,left:Math.max(0,H.endsAt-Date.now()),
-    disp,img:live&&q&&th.k==='p'?q[1]:'',cx:H.cx,cy:H.cy,answer:rev&&q?q[0]:'',winner:H.winner,
+    disp,cx:H.cx,cy:H.cy,answer:rev&&q?q[0]:'',winner:H.winner,
     players:Object.values(H.players).filter(p=>p.on||p.s>0).map(p=>({n:p.n,s:p.s,on:!!p.on}))};
 }
 function broadcast(){const v=view();for(const c of conns.values())if(c.open)try{c.send({t:'st',s:v})}catch(e){}apply(v)}
 function startGame(){
   const th=THEMES[H.theme=+$('theme').value];
-  if(th.k==='p'){
-    const ok=photos.filter(p=>p.a.trim());
-    if(!ok.length){alertMsg('사진을 올리고 정답을 적어주세요.');return}
-    H.qs=shuffle(ok.map(p=>[p.a.trim(),p.src])).slice(0,NQ);
-  }else H.qs=shuffle(th.q).slice(0,NQ);
+  H.qs=shuffle(th.q).slice(0,NQ);
   for(const p of Object.values(H.players))p.s=0;
   H.T=th.t*1000;H.qi=0;startQ();
 }
-function startQ(){clearTimeout(hTimer);H.cx=25+Math.round(Math.random()*50);H.cy=25+Math.round(Math.random()*45);H.phase='q';H.winner=null;H.endsAt=Date.now()+H.T;hTimer=setTimeout(()=>reveal(null),H.T);broadcast()}
+function startQ(){clearTimeout(hTimer);H.cx=30+Math.round(Math.random()*40);H.cy=30+Math.round(Math.random()*40);H.phase='q';H.winner=null;H.endsAt=Date.now()+H.T;hTimer=setTimeout(()=>reveal(null),H.T);broadcast()}
 function reveal(w){clearTimeout(hTimer);H.phase='reveal';H.winner=w;H.endsAt=Date.now()+REVEAL;hTimer=setTimeout(next,REVEAL);broadcast()}
 function next(){H.qi++;if(H.qi>=H.qs.length){H.phase='end';clearTimeout(hTimer);broadcast()}else startQ()}
 function judge(name,x){
@@ -249,15 +236,6 @@ function judge(name,x){
   H.players[name].s++;reveal(name);return true;
 }
 $('start').onclick=()=>{if(isHost){startGame();}};
-function alertMsg(m){$('lobbyMsg').textContent=m;$('lobbyMsg').style.color='var(--bad)'}
-const photos=[];
-$('theme').onchange=()=>$('photoBox').classList.toggle('hide',THEMES[+$('theme').value].k!=='p');
-$('theme').onchange();
-function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=640,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
-$('photoIn').onchange=async e=>{for(const f of e.target.files){const src=await shrink(f);if(src)photos.push({src,a:''})}e.target.value='';drawPhotos()};
-function drawPhotos(){
-  $('photoList').replaceChildren(...photos.map((p,i)=>{const d=document.createElement('div'),im=document.createElement('img'),inp=document.createElement('input'),b=document.createElement('button');im.src=p.src;im.alt='';inp.placeholder='정답 (예: 이름)';inp.maxLength=30;inp.value=p.a;inp.oninput=()=>p.a=inp.value;b.className='alt';b.textContent='삭제';b.onclick=()=>{photos.splice(i,1);drawPhotos()};d.append(im,inp,b);return d}));
-}
 $('again').onclick=()=>{if(isHost){H.phase='lobby';H.qs=[];broadcast()}};
 
 /* ---------- 참가자 ---------- */
@@ -317,8 +295,8 @@ function apply(v){
     lastKey=key;
     const k=v.k,tl=k==='c'||k==='r';
     $('tiles').classList.toggle('hide',!tl||v.phase!=='q');$('emoji').classList.toggle('hide',k!=='e');
-    $('qtext').classList.toggle('hide',k!=='x');$('photo').classList.toggle('hide',k!=='p');
-    if(k==='p'){const ph=$('photo');ph.style.backgroundImage=v.img?`url("${String(v.img).replace(/[^A-Za-z0-9+/=:;,.-]/g,'')}")`:'none';zoom()}
+    $('qtext').classList.toggle('hide',k!=='x');$('photo').classList.toggle('hide',k!=='z');
+    if(k==='z'){$('zEmo').textContent=v.disp;zoom()}
     if(v.phase==='q'){
       $('answer').classList.add('hide');$('who').classList.add('hide');
       if(k==='e')$('emoji').textContent=v.disp;
@@ -347,10 +325,10 @@ $('ansForm').onsubmit=e=>{
   if(isHost){if(judge(myName,x)===false)wrong()}else if(hostConn&&hostConn.open)hostConn.send({t:'a',x:x.slice(0,80)});
 };
 function zoom(){
-  if(!S||S.k!=='p')return;const ph=$('photo');
-  if(S.phase!=='q'){ph.style.backgroundSize='contain';ph.style.backgroundPosition='center';return}
-  const f=1-Math.max(0,S.endsAt-Date.now())/S.T,Z=f<.4?5:f<.7?3:1.7;
-  ph.style.backgroundSize=Z*100+'%';ph.style.backgroundPosition=`${S.cx}% ${S.cy}%`;
+  if(!S||S.k!=='z')return;const e=$('zEmo');
+  if(S.phase!=='q'){e.style.transform='scale(1)';return}
+  const f=1-Math.max(0,S.endsAt-Date.now())/S.T,Z=f<.35?9:f<.65?5:2.5;
+  e.style.transformOrigin=`${S.cx}% ${S.cy}%`;e.style.transform=`scale(${Z})`;
 }
 setInterval(()=>{
   if(!S||(S.phase!=='q'&&S.phase!=='reveal'))return;
