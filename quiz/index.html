@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>초성퀴즈 배틀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14080b;--bg2:#220d12;--line:#4a1c25;--red:#b3122e;--gold:#ffc93c;--ink:#fbefe6;--dim:#c9a9a2;--ok:#3ddc84;--bad:#ff8a8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0,#3a0f18 0,var(--bg) 60%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;min-height:100vh;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:48px;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer;background:var(--gold);color:#1a0a00}
+button.alt{background:transparent;color:var(--ink);border:2px solid #5a2630}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:48px;width:100%;border-radius:12px;border:2px solid #5a2630;background:#0d0507;color:var(--ink);padding:0 14px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.muted{color:var(--dim);font-size:14px}
+.hide{display:none!important}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+header h1{font-size:clamp(28px,8vw,42px);color:var(--gold);text-shadow:0 0 18px #ffc93c55}
+#net{font-size:13px;color:var(--dim);text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>초성퀴즈 배틀</h1><div id="net"></div></header>
+
+<style>.err{color:var(--bad);font-weight:700;min-height:22px;margin:10px 0 0}</style>
+<section id="home" class="card">
+  <label for="nick">닉네임</label>
+  <input id="nick" maxlength="8" placeholder="예: 창성" autocomplete="off">
+  <label>방장 (1명)</label>
+  <button id="create" style="width:100%">방 만들기</button>
+  <label for="codeIn">참가자 (나머지)</label>
+  <div class="row">
+    <input id="codeIn" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리" autocomplete="off">
+    <button id="join" class="alt">참가</button>
+  </div>
+  <p class="err" id="homeErr"></p>
+  <p class="muted">각자 폰으로 정답을 입력해요. 누군가 먼저 맞히면 1점을 얻고, 모두 다음 문제로 넘어가요. 한 판은 10문제이고 힌트는 없어요. 띄어쓰기는 무시해요.</p>
+</section>
+
+<style>
+#code{font-size:clamp(56px,18vw,96px);color:var(--gold);letter-spacing:6px;text-align:center}
+#themeBox{margin-top:6px}
+#themeName{font-size:20px;font-weight:900;text-align:center;margin:8px 0}
+</style>
+<section id="lobby" class="card hide">
+  <p class="muted" style="text-align:center;margin:0">방 코드</p>
+  <div class="big" id="code"></div>
+  <p class="muted" style="text-align:center" id="lobbyMsg"></p>
+  <div id="themeBox" class="hide">
+    <label for="theme">테마</label>
+    <select id="theme"></select>
+    <button id="start" style="width:100%;margin-top:12px">시작</button>
+  </div>
+  <div id="themeName" class="hide"></div>
+</section>
+
+<style>
+#game .top{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:10px}
+.bar{height:10px;background:#3a1820;border-radius:6px;overflow:hidden;margin:10px 0 16px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+.screen{background:#070304;border-radius:16px;padding:24px 10px;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:inset 0 0 0 3px #ffc93c33,0 0 40px #b3122e44}
+#tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#tiles span{font-family:"Black Han Sans",sans-serif;font-size:clamp(28px,9.5vw,50px);color:var(--gold);background:#1c0b0f;border:2px solid #ffc93c66;border-radius:10px;min-width:1.3em;padding:2px 6px;text-align:center;line-height:1.2}
+#tiles.long span{font-size:clamp(20px,6.5vw,34px)}
+#tiles .gap{background:none;border:0;min-width:.4em;padding:0}
+#emoji{font-size:clamp(44px,14vw,76px);line-height:1.2;text-align:center;letter-spacing:4px}
+#answer{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,8vw,40px);text-align:center}
+#who{font-weight:900;font-size:20px;text-align:center}
+form.ans{display:flex;gap:10px;margin-top:14px}form.ans input{flex:1}form.ans button{flex:0 0 auto}
+#fb{min-height:26px;margin-top:8px;font-weight:700;text-align:center}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<section id="game" class="card hide">
+  <div class="top"><span id="qn"></span><span id="sec"></span></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="screen">
+    <div id="tiles"></div>
+    <div id="emoji" class="hide"></div>
+    <div id="answer" class="hide"></div>
+    <div id="who" class="hide"></div>
+  </div>
+  <form class="ans" id="ansForm" autocomplete="off">
+    <input id="ansIn" placeholder="정답 입력" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button id="ansBtn">확인</button>
+  </form>
+  <div id="fb"></div>
+</section>
+
+<style>#end{text-align:center}#winner{font-size:clamp(34px,10vw,52px);color:var(--gold);margin:6px 0 10px}</style>
+<section id="end" class="card hide">
+  <p class="muted" style="margin:0">우승</p>
+  <div class="big" id="winner"></div>
+  <button id="again" class="hide" style="width:100%">같은 멤버로 한 판 더</button>
+  <p class="muted" id="endMsg"></p>
+</section>
+
+<style>
+#board h2{font-size:20px;color:var(--gold);margin-bottom:8px}
+#board ol{margin:0;padding:0;list-style:none}
+#board li{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;background:#1c0b0f;border-radius:10px;margin-bottom:6px;font-weight:700}
+#board li.me{outline:2px solid var(--gold)}
+#board li.off{opacity:.45}
+</style>
+<section id="board" class="card hide"><h2>참가자 · 점수</h2><ol id="boardList"></ol></section>
+
+<style>#lost{position:fixed;inset:auto 12px 12px;background:#3a0f18;border:2px solid var(--bad);border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:9}</style>
+<div id="lost" class="hide"><span id="lostMsg">방장과 연결이 끊겼어요</span><button id="rejoin">다시 접속</button></div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* ---------- 문제 데이터 ---------- */
+const THEMES=[
+{n:'2010년 이후 한국영화',k:'c',t:20,q:['아저씨','써니','도가니','최종병기 활','완득이','건축학개론','도둑들','광해 왕이 된 남자','늑대소년','7번방의 선물','관상','변호인','설국열차','신세계','명량','국제시장','수상한 그녀','베테랑','암살','내부자들','사도','부산행','곡성','아가씨','밀정','터널','택시운전사','범죄도시','신과함께 죄와 벌','청년경찰','공작','완벽한 타인','극한직업','기생충','엑시트','남산의 부장들','모가디슈','헤어질 결심','한산 용의 출현','밀수','서울의 봄','콘크리트 유토피아','파묘','핸섬가이즈']},
+{n:'이모지로 한국영화 (2010년 이후)',k:'e',t:25,q:[['부산행','🧟🚆💨'],['기생충','🏠🪨🍑🪜'],['극한직업','👮👮‍♀️🍗🍗'],['명량','⚓🌊🔥⚔️'],['신과함께 죄와 벌','👼⚖️🔥🧊'],['설국열차','❄️🚂🌍'],['7번방의 선물','👨‍👧🎈🔒'],['범죄도시','💪👊🚓🔪'],['엑시트','🧗‍♂️☠️☁️🏙️'],['수상한 그녀','👵➡️👧🎤'],['터널','🚗⛰️🕳️📱'],['건축학개론','🏠📐💕'],['관상','👁️👃👄👑'],['해적 바다로 간 산적','🏴‍☠️⛰️🐳'],['모가디슈','🌍🏃‍♂️🚗💥'],['헤어질 결심','🕵️‍♂️💔⛰️🌊'],['파묘','⛏️⚰️👻🦊'],['밀수','🌊🤿📦💰'],['콘크리트 유토피아','🏢🌎💥🏚️'],['늑대소년','🐺👦💕'],['도둑들','💎🦹‍♀️🦹‍♂️🎰'],['암살','🎯🔫🕶️'],['베테랑','🕵️‍♂️👊🚗💸'],['택시운전사','🚕📷🇰🇷']]},
+{n:'한국 드라마',k:'c',t:20,q:['태양의 후예','도깨비','응답하라 1988','시그널','미생','별에서 온 그대','사랑의 불시착','이태원 클라쓰','스카이캐슬','펜트하우스','슬기로운 의사생활','이상한 변호사 우영우','더 글로리','오징어 게임','나의 아저씨','호텔 델루나','동백꽃 필 무렵','눈물의 여왕','선재 업고 튀어','재벌집 막내아들','무빙','킹덤','해를 품은 달','상속자들','꽃보다 남자','미스터 션샤인','비밀의 숲','대장금']},
+{n:'예능 프로그램',k:'c',t:20,q:['무한도전','런닝맨','1박 2일','나 혼자 산다','놀면 뭐하니','아는 형님','신서유기','삼시세끼','꽃보다 할배','라디오스타','복면가왕','히든싱어','전지적 참견 시점','미운 우리 새끼','유 퀴즈 온 더 블럭','정글의 법칙','슈퍼맨이 돌아왔다','진짜 사나이','쇼미더머니','강철부대','놀라운 토요일','지구오락실','흑백요리사','크라임씬','불후의 명곡','개그콘서트','해피투게더']},
+{n:'K-팝 노래 제목',k:'c',t:20,q:['강남스타일','거짓말','하루하루','붉은 노을','봄날','피 땀 눈물','작은 것들을 위한 시','뚜두뚜두','마지막처럼','붐바야','소원을 말해봐','다시 만난 세계','너무너무너무','좋은 날','밤편지','너의 의미','사랑을 했다','빨간 맛','아모르 파티','첫눈처럼 너에게 가겠다','내 귀에 캔디','벚꽃 엔딩','링딩동','누난 너무 예뻐','으르렁','취중진담']},
+{n:'과자 · 라면',k:'c',t:20,q:['새우깡','포카칩','꼬깔콘','꼬북칩','허니버터칩','초코파이','빼빼로','맛동산','오징어땅콩','칸쵸','홈런볼','고래밥','양파링','쫄병스낵','바나나킥','꿀꽈배기','에이스','몽쉘','신라면','진라면','너구리','안성탕면','짜파게티','불닭볶음면','삼양라면','팔도비빔면','육개장 사발면','오징어짬뽕','짜왕']},
+{n:'음식',k:'c',t:20,q:['김치찌개','된장찌개','떡볶이','삼겹살','비빔밥','불고기','잡채','순대국밥','제육볶음','김치볶음밥','짜장면','짬뽕','탕수육','닭갈비','부대찌개','감자탕','갈비탕','물냉면','칼국수','수제비','해물파전','족발','보쌈','닭볶음탕','순두부찌개','오므라이스','돈가스','김밥','라볶이']},
+{n:'속담',k:'c',t:35,q:['가는 말이 고와야 오는 말이 곱다','낮말은 새가 듣고 밤말은 쥐가 듣는다','소 잃고 외양간 고친다','원숭이도 나무에서 떨어진다','고래 싸움에 새우 등 터진다','세 살 버릇 여든까지 간다','등잔 밑이 어둡다','발 없는 말이 천 리 간다','백지장도 맞들면 낫다','티끌 모아 태산','가랑비에 옷 젖는 줄 모른다','개구리 올챙이 적 생각 못 한다','누워서 떡 먹기','돌다리도 두들겨 보고 건너라','믿는 도끼에 발등 찍힌다','빈 수레가 요란하다','우물 안 개구리','호랑이도 제 말 하면 온다','열 번 찍어 안 넘어가는 나무 없다','공든 탑이 무너지랴','꿩 먹고 알 먹는다','비 온 뒤에 땅이 굳어진다','사공이 많으면 배가 산으로 간다','아니 땐 굴뚝에 연기 날까']},
+{n:'사자성어',k:'c',t:20,q:['동문서답','우왕좌왕','일석이조','유비무환','자업자득','작심삼일','고진감래','대기만성','동병상련','막상막하','이심전심','오매불망','감언이설','금상첨화','다다익선','사필귀정','새옹지마','설상가상','어부지리','역지사지','우공이산','일취월장','전화위복','조삼모사','죽마고우','천고마비','청출어람','칠전팔기','타산지석']},
+{n:'서울 지하철역',k:'c',t:20,q:['강남','홍대입구','신림','잠실','사당','종각','시청','서울역','을지로입구','왕십리','건대입구','고속터미널','여의도','이태원','압구정','성수','합정','신촌','동대문역사문화공원','광화문','노량진','혜화','수유','노원','구로디지털단지','가산디지털단지','선릉','역삼','삼성','교대']}
+];
+const NQ=10,REVEAL=3500,PREFIX='kcs-chosung-battle-v1-';
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>[...s].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
+const norm=s=>String(s).normalize('NFC').replace(/[\s\p{P}\p{S}]/gu,'').toLowerCase();
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+$('theme').innerHTML=THEMES.map((t,i)=>`<option value="${i}">${t.n}</option>`).join('');
+$('nick').value=store.get('cqb:nick')||'';
+
+let peer=null,isHost=false,myName='',roomCode='',hostConn=null,S=null,lastKey='';
+const conns=new Map();
+let H=null,hTimer=null;
+let wakeLock=null;
+async function keepAwake(){try{if(navigator.wakeLock&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&peer)keepAwake()});
+
+const show=(...ids)=>['home','lobby','game','end'].forEach(s=>$(s).classList.toggle('hide',!ids.includes(s)));
+const net=t=>$('net').textContent=t;
+function needNick(){const n=$('nick').value.trim().slice(0,8);if(!n){$('homeErr').textContent='닉네임을 먼저 입력해 주세요.';$('nick').focus();return null}store.set('cqb:nick',n);return n}
+function homeErr(m){$('homeErr').textContent=m;$('create').disabled=$('join').disabled=false}
+
+/* ---------- 방장 ---------- */
+$('create').onclick=()=>{const n=needNick();if(!n)return;myName=n;$('create').disabled=$('join').disabled=true;$('homeErr').textContent='방 만드는 중…';makeHost(0)};
+function makeHost(tries){
+  roomCode=String(1000+Math.floor(Math.random()*9000));
+  peer=new Peer(PREFIX+roomCode);
+  peer.on('open',()=>{
+    isHost=true;keepAwake();
+    H={phase:'lobby',theme:0,qi:0,qs:[],players:{},winner:null,endsAt:0,T:20000};
+    H.players[myName]={n:myName,s:0,on:true,cid:'host'};
+    $('homeErr').textContent='';net('방장 · 연결됨');
+    broadcast();
+  });
+  peer.on('connection',setupConn);
+  peer.on('disconnected',()=>{net('서버 재연결 중…');try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'&&tries<5){peer.destroy();makeHost(tries+1);return}
+    if(!H)homeErr('방을 만들 수 없어요 ('+e.type+'). 네트워크를 확인하고 다시 시도해 주세요.');
+  });
+}
+function setupConn(c){
+  c.on('data',d=>{
+    if(!d||typeof d!=='object')return;
+    if(d.t==='j'){
+      let n=String(d.n||'').trim().slice(0,8)||'손님';
+      const ex=H.players[n];
+      if(ex&&ex.on&&ex.cid!==c.peer){let k=2;while(H.players[n+k]&&H.players[n+k].on)k++;n=n+k}
+      H.players[n]=H.players[n]||{n,s:0};
+      Object.assign(H.players[n],{on:true,cid:c.peer});
+      c.pname=n;conns.set(c.peer,c);
+      c.send({t:'you',n});broadcast();
+    }else if(d.t==='a'&&c.pname){
+      const r=judge(c.pname,d.x);if(r===false)c.send({t:'w'});
+    }
+  });
+  c.on('close',()=>{conns.delete(c.peer);const p=c.pname&&H.players[c.pname];if(p&&p.cid===c.peer){p.on=false;broadcast()}});
+  c.on('error',()=>{});
+}
+function view(){
+  const q=H.qs[H.qi],th=THEMES[H.theme],rev=H.phase==='reveal'||H.phase==='end';
+  return{phase:H.phase,code:roomCode,theme:th.n,k:th.k,qi:H.qi,total:H.qs.length||NQ,T:H.T,left:Math.max(0,H.endsAt-Date.now()),
+    disp:q?(th.k==='e'?q[1]:cho(q[0])):'',answer:rev&&q?q[0]:'',winner:H.winner,
+    players:Object.values(H.players).filter(p=>p.on||p.s>0).map(p=>({n:p.n,s:p.s,on:!!p.on}))};
+}
+function broadcast(){const v=view();for(const c of conns.values())if(c.open)try{c.send({t:'st',s:v})}catch(e){}apply(v)}
+function startGame(){
+  const th=THEMES[H.theme=+$('theme').value];
+  H.qs=shuffle(th.q.map(x=>Array.isArray(x)?x:[x])).slice(0,NQ);
+  for(const p of Object.values(H.players))p.s=0;
+  H.T=th.t*1000;H.qi=0;startQ();
+}
+function startQ(){clearTimeout(hTimer);H.phase='q';H.winner=null;H.endsAt=Date.now()+H.T;hTimer=setTimeout(()=>reveal(null),H.T);broadcast()}
+function reveal(w){clearTimeout(hTimer);H.phase='reveal';H.winner=w;H.endsAt=Date.now()+REVEAL;hTimer=setTimeout(next,REVEAL);broadcast()}
+function next(){H.qi++;if(H.qi>=H.qs.length){H.phase='end';clearTimeout(hTimer);broadcast()}else startQ()}
+function judge(name,x){
+  if(!H||H.phase!=='q'||!H.players[name])return null;
+  const v=norm(String(x||'').slice(0,80));if(!v)return null;
+  const th=THEMES[H.theme],q=H.qs[H.qi];
+  let ok=v===norm(q[0]);
+  if(!ok&&th.k==='c'){const target=cho(norm(q[0]));ok=th.q.some(a=>{const s=Array.isArray(a)?a[0]:a;return norm(s)===v&&cho(norm(s))===target})}
+  if(!ok)return false;
+  H.players[name].s++;reveal(name);return true;
+}
+$('start').onclick=()=>{if(isHost){startGame();}};
+$('again').onclick=()=>{if(isHost){H.phase='lobby';H.qs=[];broadcast()}};
+
+/* ---------- 참가자 ---------- */
+$('join').onclick=()=>{const n=needNick();if(!n)return;const c=$('codeIn').value.replace(/\D/g,'');if(c.length!==4){homeErr('방 코드 4자리를 입력해 주세요.');return}myName=n;roomCode=c;$('create').disabled=$('join').disabled=true;$('homeErr').textContent='접속 중…';joinRoom()};
+$('codeIn').onkeydown=e=>{if(e.key==='Enter')$('join').click()};
+function joinRoom(){
+  if(peer)try{peer.destroy()}catch(e){}
+  $('lost').classList.add('hide');
+  let opened=false;
+  peer=new Peer();
+  const to=setTimeout(()=>{if(!opened){lost('접속이 안 돼요. 코드와 네트워크(와이파이↔LTE)를 확인해 주세요.')}},12000);
+  peer.on('open',()=>{
+    hostConn=peer.connect(PREFIX+roomCode,{reliable:true});
+    hostConn.on('open',()=>{opened=true;clearTimeout(to);keepAwake();hostConn.send({t:'j',n:myName});net('연결됨')});
+    hostConn.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='you')myName=d.n;
+      else if(d.t==='st')apply(d.s);
+      else if(d.t==='w')wrong();
+    });
+    hostConn.on('close',()=>lost('방장과 연결이 끊겼어요.'));
+  });
+  peer.on('error',e=>{clearTimeout(to);if(e.type==='peer-unavailable')lost('방을 찾을 수 없어요. 코드를 확인하거나 방장 화면이 켜져 있는지 확인해 주세요.');else if(!opened)lost('연결 오류 ('+e.type+')')});
+}
+function lost(m){
+  net('연결 끊김');
+  if(!S){homeErr(m);show('home');return}
+  $('lostMsg').textContent=m;$('lost').classList.remove('hide');
+}
+$('rejoin').onclick=()=>{$('lostMsg').textContent='다시 접속 중…';joinRoom()};
+
+/* ---------- 공통 화면 ---------- */
+function apply(v){
+  v.endsAt=Date.now()+v.left;S=v;
+  $('code').textContent=v.code;
+  drawBoard(v);
+  if(v.phase==='lobby'){
+    show('lobby');
+    $('themeBox').classList.toggle('hide',!isHost);$('themeName').classList.toggle('hide',isHost);
+    $('themeName').textContent='방장이 테마를 고르고 있어요';
+    $('lobbyMsg').textContent=isHost?'친구들에게 이 코드를 알려주세요. 모두 들어오면 테마를 고르고 시작!':'입장 완료! 방장이 시작하면 바로 문제가 나와요.';
+    lastKey='';return;
+  }
+  if(v.phase==='end'){
+    show('end');
+    const ps=v.players.slice().sort((a,b)=>b.s-a.s),top=ps[0]?ps[0].s:0,ws=ps.filter(p=>p.s===top&&top>0).map(p=>p.n);
+    $('winner').textContent=ws.length?ws.join(', ')+(ws.length>1?' 공동 우승':''):'우승자 없음';
+    $('again').classList.toggle('hide',!isHost);
+    $('endMsg').textContent=isHost?'':'방장이 한 판 더를 누르면 다시 시작해요.';
+    lastKey='';return;
+  }
+  show('game');
+  const key=v.qi+v.phase;
+  $('qn').textContent=`${v.qi+1} / ${v.total} · ${v.theme}`;
+  if(key!==lastKey){
+    lastKey=key;
+    const e=v.k==='e';
+    if(v.phase==='q'){
+      $('answer').classList.add('hide');$('who').classList.add('hide');
+      $('tiles').classList.toggle('hide',e);$('emoji').classList.toggle('hide',!e);
+      if(e)$('emoji').textContent=v.disp;
+      else{const t=$('tiles');t.classList.toggle('long',v.disp.length>10);t.replaceChildren(...[...v.disp].map(c=>{const s=document.createElement('span');if(c===' ')s.className='gap';else s.textContent=c;return s}))}
+      $('ansIn').disabled=$('ansBtn').disabled=false;$('ansIn').value='';$('fb').textContent='';$('fb').className='';
+      $('ansIn').focus({preventScroll:true});
+    }else{
+      $('tiles').classList.add('hide');$('emoji').classList.toggle('hide',!e);
+      $('answer').textContent=v.answer;$('answer').classList.remove('hide');
+      $('who').classList.remove('hide');
+      $('who').textContent=v.winner?`🎉 ${v.winner} 정답!`:'아무도 못 맞혔어요';
+      $('who').className=v.winner?'good':'bad';
+      $('ansIn').disabled=$('ansBtn').disabled=true;
+      $('fb').textContent=v.winner===myName?'+1점':'';$('fb').className='good';
+    }
+  }
+}
+function drawBoard(v){
+  $('board').classList.toggle('hide',!v.players.length);
+  const ps=v.players.slice().sort((a,b)=>b.s-a.s);
+  $('boardList').replaceChildren(...ps.map(p=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=p.n+(p.n===myName?' (나)':'')+(p.on?'':' · 연결 끊김');b.textContent=p.s+'점';li.className=(p.n===myName?'me ':'')+(p.on?'':'off');li.append(a,b);return li}));
+}
+function wrong(){$('fb').className='bad';$('fb').textContent='땡! 다시 입력해 보세요';$('ansIn').value='';const f=$('ansForm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('ansIn').focus({preventScroll:true})}
+$('ansForm').onsubmit=e=>{
+  e.preventDefault();if(!S||S.phase!=='q')return;const x=$('ansIn').value;if(!norm(x))return;
+  if(isHost){if(judge(myName,x)===false)wrong()}else if(hostConn&&hostConn.open)hostConn.send({t:'a',x:x.slice(0,80)});
+};
+setInterval(()=>{
+  if(!S||(S.phase!=='q'&&S.phase!=='reveal'))return;
+  const left=Math.max(0,S.endsAt-Date.now());
+  if(S.phase==='q'){$('barFill').style.width=(left/S.T*100)+'%';$('sec').textContent=Math.ceil(left/1000)+'초'}
+  else{$('barFill').style.width='0%';$('sec').textContent='다음 문제 '+Math.ceil(left/1000)+'초'}
+},100);
+if(typeof Peer==='undefined')homeErr('필요한 파일을 불러오지 못했어요. 새로고침해 주세요.');
+}
+</script>
+</body>
+</html>
